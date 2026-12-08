@@ -1,0 +1,21 @@
+{% extends 'layout.html' %}
+{% block title %}My Profile{% endblock %}
+{% block heading %}My Profile{% endblock %}
+{% block subheading %}Keep your details up to date so doctors have the right information.{% endblock %}
+{% block content %}
+{% set u = g.user %}
+<form class="card form pad narrow" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="profile-head"><span class="avatar lg">{{ u.name|initials }}</span><div><h2>{{ u.name }}</h2><p class="muted">{{ u.email }} · {{ u.id|pid }}</p></div></div>
+  <div class="grid2">
+    <label class="field"><span>Full name</span><input name="name" value="{{ u.name }}" required></label>
+    <label class="field"><span>Phone</span><input name="phone" value="{{ u.phone }}" type="tel"></label>
+    <label class="field"><span>Date of birth</span><input type="date" name="dob" value="{{ u.dob }}" max="{{ today }}"></label>
+    <label class="field"><span>Gender</span><select name="gender"><option value="">Select</option>{% for x in GENDERS %}<option {{ 'selected' if u.gender == x }}>{{ x }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Blood group</span><select name="blood_group"><option value="">Select</option>{% for x in BLOOD_GROUPS %}<option {{ 'selected' if u.blood_group == x }}>{{ x }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Emergency contact</span><input name="emergency_contact" value="{{ u.emergency_contact }}" placeholder="Name & phone"></label>
+  </div>
+  <label class="field"><span>Address</span><textarea name="address" rows="2" maxlength="300">{{ u.address }}</textarea></label>
+  <button class="btn btn-primary">Save changes</button>
+</form>
+{% endblock %}

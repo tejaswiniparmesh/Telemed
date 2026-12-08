@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+{% block title %}Manage Permissions{% endblock %}
+{% block heading %}Manage Permissions{% endblock %}
+{% block subheading %}Doctors who can currently open your records. Revoke at any time.{% endblock %}
+{% block content %}
+{% if approved %}
+<div class="cards">{% for r in approved %}
+<div class="card request">
+  <div class="who"><span class="avatar">{{ r.doctor_name|initials }}</span><div><h3>{{ r.doctor_name }}</h3><small>{{ r.specialization }}{% if r.hospital %} · {{ r.hospital }}{% endif %}</small></div></div>
+  <p class="muted"><span class="pill ok">Access granted</span> {{ r.responded_at|utc('date') }}</p>
+  <form method="post" action="{{ url_for('patient_revoke', doctor_id=r.doctor_id) }}" data-confirm="Revoke {{ r.doctor_name }}'s access to your records?">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn btn-danger-ghost">{{ i.icon('x', 16) }} Revoke access</button></form>
+</div>{% endfor %}</div>
+{% else %}
+<div class="empty card">{{ i.icon('shield', 36) }}<h3>No doctor has access</h3><p>Your records are private. Share them when you request a consultation.</p>
+<a class="btn btn-primary" href="{{ url_for('patient_doctors') }}">Find a doctor</a></div>
+{% endif %}
+{% if ended %}
+<h2 class="section-t">Previously declined or revoked</h2>
+<div class="card table-card"><table class="table"><thead><tr><th>Doctor</th><th>Status</th><th>Date</th></tr></thead><tbody>
+{% for r in ended %}<tr><td><strong>{{ r.doctor_name }}</strong><small class="block">{{ r.specialization }}</small></td><td><span class="pill no">{{ r.status|capitalize }}</span></td><td>{{ r.responded_at|utc }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

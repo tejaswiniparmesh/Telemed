@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Hello, {{ g.user.name.split()[0] }}{% endblock %}
+{% block subheading %}Your health records, under your control.{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="stat"><span>Medical records</span><b>{{ stats.records }}</b></div>
+  <div class="stat"><span>Requests awaiting a doctor</span><b data-badge-text="requests">{{ stats.pending }}</b></div>
+  <div class="stat"><span>Doctors consulted</span><b>{{ stats.doctors }}</b></div>
+  <div class="stat"><span>Unread messages</span><b data-badge-text="messages">{{ stats.unread }}</b></div>
+</section>
+<section class="tiles">
+  {% set tiles = [
+    ('patient_profile','user','My Profile','View and update personal details.'),
+    ('patient_records','file','My Medical Records','Upload, view and manage medical reports.'),
+    ('patient_doctors','search','Find a Doctor','Browse doctors and request a consultation.'),
+    ('patient_requests','inbox','My Consultations','Track your requests and start accepted consultations.'),
+    ('patient_permissions','shield','Manage Permissions','See which doctors can open your records and revoke access.'),
+    ('consult','video','Consultations','Video, audio and chat with your doctors.'),
+    ('patient_history','clock','Access History','Check who accessed your records and when.'),
+    ('patient_security','lock','Security Settings','Change password and manage account security.'),
+  ] %}
+  {% for ep, ico, t, d in tiles %}
+  <a class="tile" href="{{ url_for(ep) }}">
+    <span class="tile-ico">{{ i.icon(ico, 24) }}</span>
+    <h3>{{ t }}</h3><p>{{ d }}</p>
+    <span class="tile-go">{{ i.icon('arrow-right', 18) }}</span>
+  </a>
+  {% endfor %}
+  <form class="tile tile-out" method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <button type="submit"><span class="tile-ico">{{ i.icon('logout', 24) }}</span><h3>Logout</h3><p>Securely end your session.</p></button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'layout.html' %}
+{% block title %}Approved Patient Records{% endblock %}
+{% block heading %}Approved Patient Records{% endblock %}
+{% block subheading %}Only patients who have granted you access appear here.{% endblock %}
+{% block content %}
+{% if patients %}
+<div class="cards">
+{% for p in patients %}
+<a class="card person" href="{{ url_for('doctor_patient_records', pid=p.id) }}">
+  <span class="avatar">{{ p.name|initials }}</span>
+  <div class="grow"><h3>{{ p.name }}</h3><small>{{ p.id|pid }} · {{ p.dob|age }} yrs · {{ p.gender or '—' }}{% if p.blood_group %} · {{ p.blood_group }}{% endif %}</small>
+  <p class="muted">{{ p.record_count }} record{{ '' if p.record_count == 1 else 's' }} · approved {{ p.responded_at|utc('date') }}</p></div>
+  {{ i.icon('arrow-right', 18) }}
+</a>
+{% endfor %}</div>
+{% else %}
+<div class="empty card">{{ i.icon('folder', 36) }}<h3>No approved patients yet</h3><p>Once a patient approves your request, their records appear here.</p>
+<a class="btn btn-primary" href="{{ url_for('doctor_patients') }}">Find patients</a></div>
+{% endif %}
+{% endblock %}

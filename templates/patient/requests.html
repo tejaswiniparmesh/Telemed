@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block title %}My Consultations{% endblock %}
+{% block heading %}My Consultations{% endblock %}
+{% block subheading %}Consultations you have requested and the doctor's replies.{% endblock %}
+{% block content %}
+{% set pending = rows|selectattr('status','equalto','pending')|list %}
+{% set accepted = rows|selectattr('status','equalto','accepted')|list %}
+{% set past = rows|rejectattr('status','in',['pending','accepted'])|list %}
+<h2 class="section-t">Waiting for the doctor <span class="count">{{ pending|length }}</span></h2>
+{% if pending %}
+<div class="cards">{% for r in pending %}
+<div class="card request">
+  <div class="who"><span class="avatar">{{ r.doctor_name|initials }}</span><div><h3>{{ r.doctor_name }}</h3><small>{{ r.specialization }}{% if r.hospital %} · {{ r.hospital }}{% endif %}</small></div></div>
+  <p class="quote">“{{ r.reason }}”</p>
+  <p class="muted">{{ r.mode|capitalize }} · {% if r.preferred_date %}{{ r.preferred_date }} {{ r.preferred_time }}{% else %}Any time{% endif %} · {{ 'Records shared on acceptance' if r.share_records else 'Records not shared' }}</p>
+  <p class="muted">Sent {{ r.requested_at|utc }}</p>
+  <form method="post" action="{{ url_for('patient_cancel', appt_id=r.id) }}" data-confirm="Cancel this request?"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn btn-ghost">{{ i.icon('x', 16) }} Cancel request</button></form>
+</div>{% endfor %}</div>
+{% else %}<div class="empty card slim">{{ i.icon('inbox', 30) }}<p>No pending requests.</p>
+<a class="btn btn-primary" href="{{ url_for('patient_doctors') }}">Find a doctor</a></div>{% endif %}
+
+{% if accepted %}
+<h2 class="section-t">Accepted <span class="count">{{ accepted|length }}</span></h2>
+<div class="cards">{% for r in accepted %}
+<div class="card request">
+  <div class="who"><span class="avatar">{{ r.doctor_name|initials }}</span><div><h3>{{ r.doctor_name }}</h3><small>{{ r.specialization }}</small></div></div>
+  <p class="quote">“{{ r.reason }}”</p>
+  {% if r.doctor_note %}<p><b>Doctor's note:</b> {{ r.doctor_note }}</p>{% endif %}
+  <p class="muted"><span class="pill ok">Accepted</span> {{ r.responded_at|utc }}</p>
+  <a class="btn btn-primary" href="{{ url_for('consult', peer_id=r.doctor_id) }}">{{ i.icon('video', 16) }} Start consultation</a>
+</div>{% endfor %}</div>
+{% endif %}
+
+{% if past %}
+<h2 class="section-t">Earlier requests</h2>
+<div class="card table-card"><table class="table"><thead><tr><th>Doctor</th><th>Reason</th><th>Status</th><th>Doctor's note</th><th>Date</th></tr></thead><tbody>
+{% for r in past %}<tr><td><strong>{{ r.doctor_name }}</strong><small class="block">{{ r.specialization }}</small></td><td>{{ r.reason }}</td>
+<td><span class="pill no">{{ r.status|capitalize }}</span></td><td>{{ r.doctor_note or '—' }}</td><td>{{ (r.responded_at or r.requested_at)|utc }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

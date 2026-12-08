@@ -1,0 +1,4 @@
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% if msgs %}<div class="flashes">
+{% for cat, m in msgs %}<div class="flash flash-{{ cat }}" role="status">{{ m }}<button type="button" class="flash-x" aria-label="Dismiss">×</button></div>{% endfor %}
+</div>{% endif %}{% endwith %}

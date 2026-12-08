@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block body %}
+<div class="blob b1"></div><div class="blob b2"></div>
+<header class="l-head">
+  <a class="brand" href="{{ url_for('landing') }}"><span class="brand-mark">{{ i.icon('pulse', 22) }}</span> TeleMed</a>
+</header>
+<main class="l-main">
+  <section class="hero">
+    <span class="eyebrow">Secure telemedicine</span>
+    <h1>Care that reaches you,<br><em>wherever you are.</em></h1>
+    <p class="lead">Consult your doctor by video, voice or chat, and keep every medical record in one place &mdash; shared only when you say so.</p>
+    {% include 'flashes.html' %}
+    <p class="choose">Who is signing in?</p>
+    <div class="role-grid">
+      <a class="role-card" href="{{ url_for('login', role='doctor') }}">
+        <span class="role-ico">{{ i.icon('steth', 30) }}</span>
+        <span class="role-t">I'm a Doctor</span>
+        <span class="role-d">Review approved records and consult your patients.</span>
+        <span class="role-go">Continue {{ i.icon('arrow-right', 16) }}</span>
+      </a>
+      <a class="role-card is-patient" href="{{ url_for('login', role='patient') }}">
+        <span class="role-ico">{{ i.icon('user', 30) }}</span>
+        <span class="role-t">I'm a Patient</span>
+        <span class="role-d">Manage your records and talk to a doctor.</span>
+        <span class="role-go">Continue {{ i.icon('arrow-right', 16) }}</span>
+      </a>
+    </div>
+    <ul class="points">
+      <li>{{ i.icon('shield', 18) }} You control record access</li>
+      <li>{{ i.icon('video', 18) }} HD video &amp; audio calls</li>
+      <li>{{ i.icon('message', 18) }} Chat history, always saved</li>
+    </ul>
+  </section>
+</main>
+<footer class="l-foot">© TeleMed · Academic demonstration project &mdash; not for real clinical use.</footer>
+{% endblock %}

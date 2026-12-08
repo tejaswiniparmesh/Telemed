@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block title %}Consultation Requests{% endblock %}
+{% block heading %}Consultation Requests{% endblock %}
+{% block subheading %}Patients who have asked to consult you. Accept or decline each request.{% endblock %}
+{% block content %}
+{% set pending = rows|selectattr('status','equalto','pending')|list %}
+{% set past = rows|rejectattr('status','equalto','pending')|list %}
+<h2 class="section-t">Waiting for your reply <span class="count">{{ pending|length }}</span></h2>
+{% if pending %}
+<div class="cards">{% for r in pending %}
+<div class="card request">
+  <div class="who"><span class="avatar">{{ r.patient_name|initials }}</span><div><h3>{{ r.patient_name }}</h3>
+    <small>{{ r.patient_id|pid }} · {{ r.dob|age }} yrs · {{ r.gender or '—' }}{% if r.blood_group %} · {{ r.blood_group }}{% endif %}</small></div></div>
+  <p class="quote">“{{ r.reason }}”</p>
+  <p class="muted">{{ r.mode|capitalize }} · {% if r.preferred_date %}Preferred {{ r.preferred_date }} {{ r.preferred_time }}{% else %}Any time{% endif %}</p>
+  <p class="muted">{% if r.share_records %}<span class="pill ok">Will share records on accept</span>{% else %}<span class="pill">Records not shared</span>{% endif %} · {{ r.requested_at|utc }}</p>
+  <form class="form" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input name="note" maxlength="300" placeholder="Optional note to the patient (e.g. suggested time)">
+    <div class="row-actions">
+      <button class="btn btn-primary" formaction="{{ url_for('doctor_decide', appt_id=r.id, decision='accept') }}">{{ i.icon('check', 16) }} Accept</button>
+      <button class="btn btn-ghost" formaction="{{ url_for('doctor_decide', appt_id=r.id, decision='decline') }}">{{ i.icon('x', 16) }} Decline</button>
+    </div>
+  </form>
+</div>{% endfor %}</div>
+{% else %}<div class="empty card slim">{{ i.icon('inbox', 30) }}<p>No pending requests. You're all caught up.</p></div>{% endif %}
+
+{% if past %}
+<h2 class="section-t">Earlier requests</h2>
+<div class="card table-card"><table class="table">
+<thead><tr><th>Patient</th><th>Reason</th><th>Status</th><th>Replied</th><th class="r">Action</th></tr></thead>
+<tbody>{% for r in past %}
+<tr>
+  <td><div class="who"><span class="avatar sm">{{ r.patient_name|initials }}</span><div><strong>{{ r.patient_name }}</strong><small>{{ r.patient_id|pid }}</small></div></div></td>
+  <td>{{ r.reason }}</td>
+  <td><span class="pill {{ 'ok' if r.status == 'accepted' else 'no' }}">{{ r.status|capitalize }}</span></td>
+  <td>{{ r.responded_at|utc if r.responded_at else '—' }}</td>
+  <td class="r">{% if r.status == 'accepted' %}<a class="btn btn-soft btn-sm" href="{{ url_for('consult', peer_id=r.patient_id) }}">Consult</a>{% else %}—{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

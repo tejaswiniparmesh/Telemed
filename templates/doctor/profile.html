@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}
+{% block title %}Doctor Profile{% endblock %}
+{% block heading %}Doctor Profile{% endblock %}
+{% block subheading %}How patients see you, and your account security.{% endblock %}
+{% block content %}
+{% set u = g.user %}
+<div class="two-col">
+<form class="card form pad" method="post" action="{{ url_for('doctor_profile') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="profile-head"><span class="avatar lg">{{ u.name|initials }}</span><div><h2>{{ u.name }}</h2><p class="muted">{{ u.email }} · {{ u.id|did }}</p></div></div>
+  <div class="grid2">
+    <label class="field"><span>Full name</span><input name="name" value="{{ u.name }}" required></label>
+    <label class="field"><span>Phone</span><input name="phone" value="{{ u.phone }}"></label>
+    <label class="field"><span>Specialization</span><input name="specialization" value="{{ u.specialization }}" required></label>
+    <label class="field"><span>Licence no.</span><input name="license_no" value="{{ u.license_no }}"></label>
+    <label class="field"><span>Experience (years)</span><input type="number" min="0" max="70" name="experience" value="{{ u.experience_years }}"></label>
+    <label class="field"><span>Hospital / clinic</span><input name="hospital" value="{{ u.hospital }}"></label>
+  </div>
+  <label class="field"><span>About</span><textarea name="bio" rows="3" maxlength="600" placeholder="A short introduction for your patients">{{ u.bio }}</textarea></label>
+  <button class="btn btn-primary">Save changes</button>
+</form>
+
+<form class="card form pad" id="security" method="post" action="{{ url_for('doctor_security') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <h2>{{ i.icon('lock', 20) }} Change password</h2>
+  <label class="field"><span>Current password</span><input type="password" name="current" required autocomplete="current-password"></label>
+  <label class="field"><span>New password</span><input type="password" name="new" minlength="8" required autocomplete="new-password"></label>
+  <label class="field"><span>Confirm new password</span><input type="password" name="confirm" required autocomplete="new-password"></label>
+  <p class="hint">At least 8 characters, with a letter and a number.</p>
+  <button class="btn btn-primary">Update password</button>
+</form>
+</div>
+{% endblock %}

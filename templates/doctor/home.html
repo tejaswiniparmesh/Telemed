@@ -1,0 +1,31 @@
+{% extends 'layout.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Good day, {{ g.user.name }}{% endblock %}
+{% block subheading %}Here's what needs your attention today.{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="stat"><span>Registered patients</span><b>{{ stats.patients }}</b></div>
+  <div class="stat"><span>Patients who shared records</span><b>{{ stats.approved }}</b></div>
+  <div class="stat"><span>Consultation requests waiting</span><b>{{ stats.pending }}</b></div>
+  <div class="stat"><span>Unread messages</span><b data-badge-text="messages">{{ stats.unread }}</b></div>
+</section>
+
+<section class="tiles">
+  {% set tiles = [
+    ('doctor_patients','users','Patient List','Essential details of every registered patient.'),
+    ('doctor_search','search','Search Patients','Find a patient by name, ID or blood group.'),
+    ('doctor_requests','inbox','Consultation Requests','Accept or decline consultations patients request.'),
+    ('doctor_records','folder','Approved Patient Records','Records patients chose to share with you.'),
+    ('consult','video','Consultations','Video, audio and chat — with full history.'),
+    ('doctor_history','clock','Access History','A log of everything you requested or viewed.'),
+    ('doctor_profile','user','Doctor Profile','Your professional details and password.'),
+  ] %}
+  {% for ep, ico, t, d in tiles %}
+  <a class="tile" href="{{ url_for(ep) }}">
+    <span class="tile-ico">{{ i.icon(ico, 24) }}</span>
+    <h3>{{ t }}</h3><p>{{ d }}</p>
+    <span class="tile-go">{{ i.icon('arrow-right', 18) }}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

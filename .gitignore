@@ -1,0 +1,10 @@
+
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.secret_key
+telemed.db
+uploads/
+.vscode/

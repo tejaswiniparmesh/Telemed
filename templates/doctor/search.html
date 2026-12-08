@@ -1,0 +1,17 @@
+{% extends 'layout.html' %}
+{% block title %}Search Patients{% endblock %}
+{% block heading %}Search Patients{% endblock %}
+{% block subheading %}Search by name, patient ID (e.g. PT-0003), blood group or gender.{% endblock %}
+{% block content %}
+<form class="searchbar card" method="get">
+  {{ i.icon('search', 20) }}
+  <input type="search" name="q" value="{{ term }}" placeholder="Try “Priya”, “O+” or “PT-0002”" autofocus>
+  <button class="btn btn-primary">Search</button>
+</form>
+{% if patients is none %}
+<div class="empty">{{ i.icon('search', 36) }}<h3>Start typing to search</h3><p>Results will appear here.</p></div>
+{% else %}
+<p class="result-count">{{ patients|length }} result{{ '' if patients|length == 1 else 's' }} for “{{ term }}”</p>
+{% include 'doctor/_patient_table.html' %}
+{% endif %}
+{% endblock %}

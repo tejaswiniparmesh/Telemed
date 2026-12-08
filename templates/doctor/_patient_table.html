@@ -1,0 +1,28 @@
+{% if patients %}
+<div class="card table-card">
+<table class="table">
+  <thead><tr><th>Patient</th><th>Age</th><th>Gender</th><th>Blood</th><th>Records</th><th class="r">Actions</th></tr></thead>
+  <tbody>
+  {% for p in patients %}
+  <tr>
+    <td><div class="who"><span class="avatar sm">{{ p.name|initials }}</span><div><strong>{{ p.name }}</strong><small>{{ p.id|pid }}</small></div></div></td>
+    <td>{{ p.dob|age }}</td>
+    <td>{{ p.gender or '—' }}</td>
+    <td>{% if p.blood_group %}<span class="chip">{{ p.blood_group }}</span>{% else %}—{% endif %}</td>
+    <td>{% if p.access_status == 'approved' %}<span class="pill ok">Shared with you</span>{% else %}<span class="pill">Not shared</span>{% endif %}</td>
+    <td class="r">
+      <div class="row-actions">
+        {% if p.accepted %}<a class="btn btn-ghost btn-sm" href="{{ url_for('consult', peer_id=p.id) }}">{{ i.icon('message', 16) }} Consult</a>{% endif %}
+        {% if p.access_status == 'approved' %}
+          <a class="btn btn-soft btn-sm" href="{{ url_for('doctor_patient_records', pid=p.id) }}">{{ i.icon('folder', 16) }} Records</a>
+        {% endif %}
+      </div>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty card">{{ i.icon('users', 36) }}<h3>No patients found</h3><p>Try a different search.</p></div>
+{% endif %}

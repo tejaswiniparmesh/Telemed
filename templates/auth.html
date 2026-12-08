@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% import '_icons.html' as i %}
+{% set doc = role == 'doctor' %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Sign in' }} · {{ role|capitalize }}{% endblock %}
+{% block body_class %}auth theme-{{ role }}{% endblock %}
+{% block body %}
+{% macro field(name, label, type='text', ph='', req=True, extra='') %}
+<label class="field"><span>{{ label }}</span>
+  <input type="{{ type }}" name="{{ name }}" placeholder="{{ ph }}" value="{{ form.get(name, '') if form and type != 'password' else '' }}" {{ 'required' if req }} {{ extra|safe }}>
+</label>
+{% endmacro %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <a class="brand light" href="{{ url_for('landing') }}"><span class="brand-mark">{{ i.icon('pulse', 22) }}</span> TeleMed</a>
+    <div class="side-body">
+      <span class="side-ico">{{ i.icon('steth' if doc else 'user', 34) }}</span>
+      <h2>{{ 'Doctor portal' if doc else 'Patient portal' }}</h2>
+      <p>{{ 'See only the records your patients choose to share, and consult them face to face from anywhere.' if doc else 'Keep your health records safe, decide which doctors can see them, and consult a doctor from home.' }}</p>
+      <ul>
+        <li>{{ i.icon('shield', 18) }} Patient-approved record access</li>
+        <li>{{ i.icon('video', 18) }} Video &amp; audio consultations</li>
+        <li>{{ i.icon('message', 18) }} Chat with complete history</li>
+      </ul>
+    </div>
+    <a class="back-link" href="{{ url_for('landing') }}">{{ i.icon('arrow-left', 16) }} Choose a different role</a>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="tabs">
+        <a href="{{ url_for('login', role=role) }}" class="{{ 'on' if mode == 'login' }}">Sign in</a>
+        <a href="{{ url_for('register', role=role) }}" class="{{ 'on' if mode == 'register' }}">Create account</a>
+      </div>
+      <h1>{{ ('Welcome back' if mode == 'login' else 'Create your ' ~ role ~ ' account') }}</h1>
+      <p class="sub">{{ ('Sign in to your ' ~ role ~ ' dashboard.') if mode == 'login' else 'It takes less than a minute.' }}</p>
+      {% include 'flashes.html' %}
+
+      {% if mode == 'login' %}
+      <form method="post" action="{{ url_for('login', role=role) }}" class="form" novalidate>
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        {{ field('email', 'Email address', 'email', 'you@example.com', extra='autocomplete="email" autofocus') }}
+        {{ field('password', 'Password', 'password', 'Your password', extra='autocomplete="current-password"') }}
+        <button class="btn btn-primary btn-block" type="submit">Sign in as {{ role }}</button>
+      </form>
+      <p class="alt">New here? <a href="{{ url_for('register', role=role) }}">Create a {{ role }} account</a></p>
+      {% else %}
+      <form method="post" action="{{ url_for('register', role=role) }}" class="form" novalidate>
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <div class="grid2">
+          {{ field('name', 'Full name', 'text', 'Jane Doe', extra='autocomplete="name"') }}
+          {{ field('phone', 'Phone', 'tel', '+91 98765 43210', False) }}
+        </div>
+        {{ field('email', 'Email address', 'email', 'you@example.com', extra='autocomplete="email"') }}
+        {% if doc %}
+        <div class="grid2">
+          {{ field('specialization', 'Specialization', 'text', 'e.g. Cardiology') }}
+          {{ field('license_no', 'Medical licence no.', 'text', 'e.g. KMC-12345') }}
+        </div>
+        <div class="grid2">
+          {{ field('experience', 'Years of experience', 'number', '0', False, 'min="0" max="70"') }}
+          {{ field('hospital', 'Hospital / clinic', 'text', 'Optional', False) }}
+        </div>
+        {% else %}
+        <div class="grid3">
+          {{ field('dob', 'Date of birth', 'date', '', False, 'max="' ~ today ~ '"' if today else '') }}
+          <label class="field"><span>Gender</span>
+            <select name="gender"><option value="">Select</option>{% for g in ['Female','Male','Other','Prefer not to say'] %}<option {{ 'selected' if form and form.get('gender') == g }}>{{ g }}</option>{% endfor %}</select></label>
+          <label class="field"><span>Blood group</span>
+            <select name="blood_group"><option value="">Select</option>{% for b in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}<option {{ 'selected' if form and form.get('blood_group') == b }}>{{ b }}</option>{% endfor %}</select></label>
+        </div>
+        {% endif %}
+        <div class="grid2">
+          {{ field('password', 'Password', 'password', 'Min. 8 characters', extra='autocomplete="new-password" minlength="8"') }}
+          {{ field('confirm', 'Confirm password', 'password', 'Repeat password', extra='autocomplete="new-password"') }}
+        </div>
+        <p class="hint">Use at least 8 characters with a letter and a number.</p>
+        <button class="btn btn-primary btn-block" type="submit">Create {{ role }} account</button>
+      </form>
+      <p class="alt">Already registered? <a href="{{ url_for('login', role=role) }}">Sign in</a></p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

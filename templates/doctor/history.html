@@ -1,0 +1,17 @@
+{% extends 'layout.html' %}
+{% block title %}Access History{% endblock %}
+{% block heading %}Access History{% endblock %}
+{% block subheading %}Your own activity on patient records, newest first.{% endblock %}
+{% block content %}
+{% if rows %}
+<div class="card timeline">
+{% for r in rows %}
+<div class="tl-item"><span class="dot {{ r.action }}"></span>
+  <div><b>{{ {'requested':'Requested access','approved':'Access granted','rejected':'Request declined','revoked':'Access revoked','viewed_records':'Opened records','viewed_record':'Viewed a record','added_note':'Added a note'}[r.action] }}</b>
+  <span> · {{ r.patient_name }}{% if r.record_title %} · “{{ r.record_title }}”{% endif %}</span></div>
+  <time class="muted">{{ r.created_at|utc }}</time></div>
+{% endfor %}</div>
+{% else %}
+<div class="empty card">{{ i.icon('clock', 36) }}<h3>Nothing yet</h3><p>Your activity will be listed here.</p></div>
+{% endif %}
+{% endblock %}

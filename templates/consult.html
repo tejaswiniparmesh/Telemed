@@ -1,0 +1,51 @@
+{% extends 'layout.html' %}
+{% block title %}Consultations{% endblock %}
+{% block heading %}Consultations{% endblock %}
+{% block subheading %}Chat, voice and video — every conversation is saved.{% endblock %}
+{% block page_class %}page-consult{% endblock %}
+{% block content %}
+<div class="consult {{ 'has-peer' if peer }}" id="consult">
+  <aside class="contacts card">
+    <div class="contacts-head"><input type="search" id="contactSearch" placeholder="Search {{ 'patients' if g.user.role == 'doctor' else 'doctors' }}…" aria-label="Search contacts"></div>
+    <div class="contact-list" id="contactList"></div>
+  </aside>
+
+  <section class="chat card" id="chatPane">
+    {% if peer %}
+    <header class="chat-head">
+      <a class="icon-btn back" href="{{ url_for('consult') }}" aria-label="Back">{{ i.icon('arrow-left', 20) }}</a>
+      <span class="avatar">{{ peer.name|initials }}</span>
+      <div class="grow"><strong>{{ peer.name }}</strong><small>{{ peer.specialization if peer.role == 'doctor' else (peer.id|pid) }}</small></div>
+      <button class="btn btn-ghost btn-sm" id="btnAudio">{{ i.icon('phone', 16) }}<span>Audio</span></button>
+      <button class="btn btn-primary btn-sm" id="btnVideo">{{ i.icon('video', 16) }}<span>Video</span></button>
+    </header>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <textarea id="msgInput" rows="1" maxlength="2000" placeholder="Type a message…  (Enter to send)"></textarea>
+      <button class="send" aria-label="Send">{{ i.icon('send', 20) }}</button>
+    </form>
+
+    <!-- Call overlay -->
+    <div class="call-layer" id="callLayer" hidden>
+      <video id="remoteVideo" class="remote" autoplay playsinline></video>
+      <div class="audio-stage" id="audioStage"><span class="ring-avatar live"><span class="avatar xl">{{ peer.name|initials }}</span></span></div>
+      <video id="localVideo" class="local" autoplay playsinline muted></video>
+      <div class="call-info"><strong>{{ peer.name }}</strong><span id="callStatus">Calling…</span></div>
+      <div class="call-controls">
+        <button class="round ctl" id="btnMute" aria-label="Mute microphone" title="Mute">{{ i.icon('mic', 22) }}</button>
+        <button class="round ctl" id="btnCam" aria-label="Turn camera off" title="Camera">{{ i.icon('video', 22) }}</button>
+        <button class="round decline" id="btnHang" aria-label="End call" title="End call">{{ i.icon('phone', 24) }}</button>
+      </div>
+    </div>
+    {% else %}
+    <div class="chat-empty">
+      <span class="ill">{{ i.icon('message', 40) }}</span>
+      <h3>Select a {{ 'patient' if g.user.role == 'doctor' else 'doctor' }} to begin</h3>
+      <p>Start a video or audio call, or send a message. Your full conversation history stays here.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+<script type="application/json" id="boot">{{ boot|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/consult.js') }}"></script>{% endblock %}

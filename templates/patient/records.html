@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% block title %}My Medical Records{% endblock %}
+{% block heading %}My Medical Records{% endblock %}
+{% block subheading %}Upload reports and manage them. Doctors only see these after you approve them.{% endblock %}
+{% block content %}
+<div class="two-col wide-left">
+<div>
+{% if records %}
+<div class="stack">
+{% for r in records %}
+<article class="card record">
+  <div class="record-head">
+    <span class="file-ico">{{ i.icon('file', 22) }}</span>
+    <div class="grow"><h3>{{ r.title }}</h3><small><span class="chip">{{ r.category }}</span> {{ r.file_name }} · {{ r.uploaded_at|utc('date') }}</small></div>
+    <a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="{{ url_for('record_file', rid=r.id) }}">{{ i.icon('eye', 16) }} View</a>
+    <form method="post" action="{{ url_for('patient_delete_record', rid=r.id) }}" data-confirm="Delete “{{ r.title }}” permanently?">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn btn-danger-ghost btn-sm" aria-label="Delete">{{ i.icon('trash', 16) }}</button></form>
+  </div>
+  {% if r.description %}<p class="desc">{{ r.description }}</p>{% endif %}
+  {% for n in notes.get(r.id, []) %}<div class="note"><b>{{ n.doctor_name }}</b> · {{ n.created_at|utc }}<p>{{ n.note }}</p></div>{% endfor %}
+</article>
+{% endfor %}</div>
+{% else %}
+<div class="empty card">{{ i.icon('file', 36) }}<h3>No records yet</h3><p>Upload your first report using the form.</p></div>
+{% endif %}
+</div>
+
+<form class="card form pad sticky" method="post" action="{{ url_for('patient_upload') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <h2>{{ i.icon('upload', 20) }} Upload a record</h2>
+  <label class="field"><span>Title</span><input name="title" maxlength="120" placeholder="e.g. Blood test – March" required></label>
+  <label class="field"><span>Category</span><select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Notes (optional)</span><textarea name="description" rows="2" maxlength="500"></textarea></label>
+  <label class="drop"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+    {{ i.icon('upload', 26) }}<b class="drop-t">Choose a file</b><small>PDF, JPG or PNG · up to 10 MB</small></label>
+  <button class="btn btn-primary btn-block">Upload record</button>
+</form>
+</div>
+{% endblock %}

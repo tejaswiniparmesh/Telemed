@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block body_class %}dash theme-{{ g.user.role }}{% endblock %}
+{% block body %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand light" href="{{ url_for(g.user.role ~ '_home') }}"><span class="brand-mark">{{ i.icon('pulse', 22) }}</span> TeleMed</a>
+    <div class="me">
+      <span class="avatar">{{ g.user.name|initials }}</span>
+      <div><strong>{{ g.user.name }}</strong><small>{{ 'Doctor' if g.user.role == 'doctor' else 'Patient · ' ~ (g.user.id|pid) }}</small></div>
+    </div>
+    <nav>
+      {% for ep, label, ico in nav %}
+      {% set active = request.endpoint == ep or (ep == 'consult' and request.endpoint == 'consult') %}
+      <a href="{{ url_for(ep) }}" class="nav-item {{ 'active' if active }}">
+        {{ i.icon(ico, 19) }}<span>{{ label }}</span>
+        {% if ep.endswith('requests') and badges.requests %}<b class="badge" data-badge="requests">{{ badges.requests }}</b>
+        {% elif ep == 'consult' %}<b class="badge" data-badge="messages" {{ 'hidden' if not badges.messages }}>{{ badges.messages }}</b>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}" class="logout">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button type="submit" class="nav-item">{{ i.icon('logout', 19) }}<span>Logout</span></button>
+    </form>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="content">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">{{ i.icon('menu', 22) }}</button>
+      <div class="crumbs">
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p>{% block subheading %}{% endblock %}</p>
+      </div>
+      {% block topbar_extra %}{% endblock %}
+    </header>
+    <main class="page {% block page_class %}{% endblock %}">
+      {% include 'flashes.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Incoming call popup (shown on every page) -->
+<div class="call-modal" id="incoming" hidden role="alertdialog" aria-labelledby="incName">
+  <div class="call-card">
+    <span class="ring-avatar"><span class="avatar lg" id="incAvatar">?</span></span>
+    <p class="muted" id="incType">Incoming call</p>
+    <h3 id="incName">—</h3>
+    <div class="call-actions">
+      <button class="round decline" id="incDecline" aria-label="Decline">{{ i.icon('phone', 24) }}</button>
+      <button class="round accept" id="incAccept" aria-label="Accept">{{ i.icon('phone', 24) }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

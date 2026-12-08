@@ -1,0 +1,5 @@
+{% extends 'layout.html' %}
+{% block title %}Patient List{% endblock %}
+{% block heading %}Patient List{% endblock %}
+{% block subheading %}Essential details only. Medical records stay private until a patient approves your request.{% endblock %}
+{% block content %}{% include 'doctor/_patient_table.html' %}{% endblock %}

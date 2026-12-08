@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+{% block title %}Find a Doctor{% endblock %}
+{% block heading %}Find a Doctor{% endblock %}
+{% block subheading %}Pick a doctor and request a consultation. The doctor will accept or decline.{% endblock %}
+{% block content %}
+<form class="searchbar card" method="get">
+  {{ i.icon('search', 20) }}
+  <input type="search" name="q" value="{{ term }}" placeholder="Search by name, speciality or hospital">
+  <button class="btn btn-primary">Search</button>
+</form>
+{% if doctors %}
+<div class="cards">{% for d in doctors %}
+<div class="card request">
+  <div class="who"><span class="avatar">{{ d.name|initials }}</span><div><h3>{{ d.name }}</h3>
+    <small>{{ d.specialization or 'Doctor' }}{% if d.hospital %} · {{ d.hospital }}{% endif %}</small></div></div>
+  <p class="muted">{{ d.experience_years }} yrs experience · {{ d.id|did }}</p>
+  {% if d.bio %}<p>{{ d.bio }}</p>{% endif %}
+  {% if d.last_status == 'pending' %}
+    <p><span class="pill wait">Request sent — waiting for reply</span></p>
+    <a class="btn btn-soft" href="{{ url_for('patient_requests') }}">View my requests</a>
+  {% else %}
+    {% if d.last_status == 'accepted' %}<p><span class="pill ok">Previously accepted</span></p>
+    {% elif d.last_status == 'declined' %}<p><span class="pill no">Last request declined</span></p>{% endif %}
+    <details class="book">
+      <summary class="btn btn-primary">{{ i.icon('video', 16) }} Request consultation</summary>
+      <form class="form" method="post" action="{{ url_for('patient_book', did=d.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <label class="field"><span>What do you need help with?</span>
+          <textarea name="reason" rows="3" maxlength="500" required placeholder="e.g. Chest discomfort for two days"></textarea></label>
+        <div class="grid2">
+          <label class="field"><span>Preferred date</span><input type="date" name="date" min="{{ today }}"></label>
+          <label class="field"><span>Preferred time</span><input type="time" name="time"></label>
+        </div>
+        <label class="field"><span>Consultation type</span>
+          <select name="mode"><option value="video">Video call</option><option value="audio">Audio call</option><option value="chat">Chat</option></select></label>
+        <label class="check"><input type="checkbox" name="share_records" value="1">
+          <span>Share my medical records with this doctor if they accept (you can revoke any time)</span></label>
+        <button class="btn btn-primary">Send request</button>
+      </form>
+    </details>
+  {% endif %}
+</div>{% endfor %}</div>
+{% else %}
+<div class="empty card">{{ i.icon('users', 36) }}<h3>No doctors found</h3><p>Try a different search.</p></div>
+{% endif %}
+{% endblock %}

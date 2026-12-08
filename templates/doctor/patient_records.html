@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% block title %}{{ patient.name }}{% endblock %}
+{% block heading %}{{ patient.name }}{% endblock %}
+{% block subheading %}{{ patient.id|pid }} · {{ patient.dob|age }} yrs · {{ patient.gender or '—' }}{% if patient.blood_group %} · Blood {{ patient.blood_group }}{% endif %}{% endblock %}
+{% block topbar_extra %}<div class="top-actions"><a class="btn btn-ghost" href="{{ url_for('doctor_records') }}">{{ i.icon('arrow-left', 16) }} Back</a><a class="btn btn-primary" href="{{ url_for('consult', peer_id=patient.id) }}">{{ i.icon('video', 16) }} Consult</a></div>{% endblock %}
+{% block content %}
+<div class="card info-strip">
+  <div><small>Phone</small><b>{{ patient.phone or '—' }}</b></div>
+  <div><small>Email</small><b>{{ patient.email }}</b></div>
+  <div><small>Emergency contact</small><b>{{ patient.emergency_contact or '—' }}</b></div>
+  <div><small>Address</small><b>{{ patient.address or '—' }}</b></div>
+</div>
+<p class="notice">{{ i.icon('eye', 16) }} Every record you open is logged and visible to the patient.</p>
+{% if records %}
+<div class="stack">
+{% for r in records %}
+<article class="card record" id="rec{{ r.id }}">
+  <div class="record-head">
+    <span class="file-ico">{{ i.icon('file', 22) }}</span>
+    <div class="grow"><h3>{{ r.title }}</h3><small><span class="chip">{{ r.category }}</span> {{ r.file_name }} · uploaded {{ r.uploaded_at|utc('date') }}</small></div>
+    <a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="{{ url_for('record_file', rid=r.id) }}">{{ i.icon('eye', 16) }} View</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('record_file', rid=r.id, download=1) }}">{{ i.icon('download', 16) }}</a>
+  </div>
+  {% if r.description %}<p class="desc">{{ r.description }}</p>{% endif %}
+  {% for n in notes.get(r.id, []) %}<div class="note"><b>{{ n.doctor_name }}</b> · {{ n.created_at|utc }}<p>{{ n.note }}</p></div>{% endfor %}
+  <form class="note-form" method="post" action="{{ url_for('doctor_add_note', pid=patient.id, rid=r.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input name="note" maxlength="1000" placeholder="Add a clinical note for the patient…" required>
+    <button class="btn btn-primary btn-sm">Add note</button>
+  </form>
+</article>
+{% endfor %}</div>
+{% else %}
+<div class="empty card">{{ i.icon('file', 36) }}<h3>No records uploaded</h3><p>This patient hasn't uploaded any medical records yet.</p></div>
+{% endif %}
+{% endblock %}
